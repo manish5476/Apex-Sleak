@@ -19,6 +19,22 @@ android {
     compileSdk = (findProperty("android.compileSdk") as String).toInt()
     namespace = "com.myapplication"
 
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
+        create("qa") {
+            dimension = "env"
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+        }
+        create("prod") {
+            dimension = "env"
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+        }
+    }
+
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
 
     defaultConfig {
@@ -27,6 +43,7 @@ android {
         targetSdk = (findProperty("android.targetSdk") as String).toInt()
         versionCode = 1
         versionName = "1.0"
+        manifestPlaceholders["usesCleartextTraffic"] = "false"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
