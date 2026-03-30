@@ -7,7 +7,7 @@ package com.apex.mobile.core.network
  * Use with [ApexRemoteApi] for calls; add new paths here when the web app gains routes.
  */
 object ApexApiPaths {
-    const val V1 = "/v1"
+    const val V1 = "api/v1"
 
     object Auth {
         const val LOGIN = "$V1/auth/login"

@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 data class AuthState(
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val showSessionLimitDialog: Boolean = false
 )
 
 class AuthViewModel(
@@ -19,33 +20,44 @@ class AuthViewModel(
     private val tokenManager: TokenManager
 ) : StateScreenModel<AuthState>(AuthState()) {
 
-    fun login(email: String, password: String,uniqueShopId: String) {
+    fun login(email: String, password: String, uniqueShopId: String, forceLogout: Boolean = false) {
         screenModelScope.launch {
-            mutableState.value = AuthState(isLoading = true)
+            mutableState.value = state.value.copy(
+                isLoading = true, 
+                error = null, 
+                showSessionLimitDialog = false
+            )
 
-            // Matches Angular logic exactly:
             val request = LoginRequest(
                 email = email,
                 password = password,
-                uniqueShopId = uniqueShopId
-                ,
-                // Angular always includes `forceLogout` (default false).
-                forceLogout = false,
+                uniqueShopId = uniqueShopId,
+                forceLogout = forceLogout,
             )
             
             when (val response = authRepository.login(request)) {
                 is ApiResponse.Success -> {
-                    // tokenManager.accessToken was already set inside the AuthRepository
-                    mutableState.value = AuthState(isLoading = false, isSuccess = true)
+                    mutableState.value = state.value.copy(isLoading = false, isSuccess = true)
                 }
                 is ApiResponse.Error -> {
-                    mutableState.value = AuthState(
-                        isLoading = false,
-                        error = response.message
-                    )
+                    if (response.code == 409) {
+                        mutableState.value = state.value.copy(
+                            isLoading = false,
+                            showSessionLimitDialog = true
+                        )
+                    } else {
+                        mutableState.value = state.value.copy(
+                            isLoading = false,
+                            error = response.message
+                        )
+                    }
                 }
                 is ApiResponse.Loading -> {}
             }
         }
+    }
+
+    fun dismissSessionLimitDialog() {
+        mutableState.value = state.value.copy(showSessionLimitDialog = false)
     }
 }

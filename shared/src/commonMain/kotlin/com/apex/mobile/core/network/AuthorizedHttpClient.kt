@@ -5,6 +5,7 @@ import com.apex.mobile.core.storage.TokenManager
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
@@ -26,6 +27,7 @@ fun createAuthorizedHttpClient(tokenManager: TokenManager, environment: AppEnvir
     val apiRoot = environment.apiUrl.trimEnd('/')
 
     fun HttpClientConfig<*>.configureBase(apiUrl: String) {
+        expectSuccess = true
         install(ContentNegotiation) {
             json(
                 Json {
@@ -98,6 +100,16 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> T): ApiResponse<T> {
     return try {
         ApiResponse.Success(apiCall())
     } catch (e: Exception) {
-        ApiResponse.Error(code = null, message = e.message ?: "Unknown API Error")
+        val (code, msg) = when (e) {
+            is ResponseException -> {
+                val status = e.response.status
+                status.value to "API Error [${status.value}]: ${e.message ?: status.description}"
+            }
+            is kotlinx.serialization.SerializationException -> {
+                null to "Data parse error: Please check if the server is returning the correct structure."
+            }
+            else -> null to (e.message ?: "Unknown API Error")
+        }
+        ApiResponse.Error(code = code, message = msg)
     }
 }

@@ -1,42 +1,26 @@
 package com.apex.mobile.features.auth
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Button
-import androidx.compose.material.Checkbox
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.getScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.apex.mobile.core.theme.ApexRadii
+import com.apex.mobile.core.theme.ApexSpacing
+import com.apex.mobile.core.ui.ApexTextField
 import com.apex.mobile.features.organization.CreateOrganizationScreen
 
 class AuthScreen : Screen {
@@ -59,192 +43,199 @@ class AuthScreen : Screen {
             }
         }
 
-        Scaffold { padding ->
-            Row(
+        Scaffold(
+            backgroundColor = MaterialTheme.colors.background
+        ) { padding ->
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
+                    .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.Center
             ) {
-                // Brand panel
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(0.45f)
-                        .background(MaterialTheme.colors.primary.copy(alpha = 0.06f))
-                        .padding(24.dp),
-                ) {
-                    Column(
-                        verticalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Column {
-                            Text("Apex", style = MaterialTheme.typography.h4)
-                            Spacer(Modifier.height(16.dp))
-                            Text(
-                                "Built for teams who move fast.",
-                                style = MaterialTheme.typography.h5
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                "Precision tooling for engineering teams from planning to production.",
-                                style = MaterialTheme.typography.body2
-                            )
-                        }
-                        Column {
-                            Text("Stats", style = MaterialTheme.typography.caption)
-                            Spacer(Modifier.height(8.dp))
-                            Text("10k+ engineers • 99.9% uptime", style = MaterialTheme.typography.caption)
-                        }
-                    }
-                }
-
-                // Form panel
                 Column(
                     modifier = Modifier
-                        .weight(0.55f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.Top,
-                    horizontalAlignment = Alignment.Start
+                        .fillMaxWidth()
+                        .padding(ApexSpacing.x2l),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Text("Sign in", style = MaterialTheme.typography.h5)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Enter your credentials to continue.",
-                        style = MaterialTheme.typography.body2
-                    )
-
-                    Spacer(Modifier.height(24.dp))
-
-                    val emailOrPhoneError = remember(identifier) {
-                        if (identifier.isBlank()) "Email or phone is required"
-                        else {
-                            val emailRegex = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
-                            val phoneRegex = Regex("^\\+?[0-9]{7,15}$")
-                            if (emailRegex.matches(identifier) || phoneRegex.matches(identifier)) null
-                            else "Enter a valid email or phone"
-                        }
-                    }
-
-                    AuthTextField(
-                        label = "Email or phone",
-                        value = identifier,
-                        onValueChange = { identifier = it },
-                        error = emailOrPhoneError,
-                    )
-                    Spacer(Modifier.height(12.dp))
-
-                    AuthTextField(
-                        label = "Shop ID",
-                        value = uniqueShopId,
-                        onValueChange = { uniqueShopId = it.uppercase() },
-                        helper = "Your workspace / organization identifier",
-                        error = if (uniqueShopId.isBlank()) "Shop ID is required" else null,
-                    )
-                    Spacer(Modifier.height(12.dp))
-
-                    AuthTextField(
-                        label = "Password",
-                        value = password,
-                        onValueChange = { password = it },
-                        visualTransformation = PasswordVisualTransformation(),
-                        error = if (password.isBlank()) "Password is required" else null,
-                    )
-
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
+                    // Modern Brand Header
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(bottom = ApexSpacing.x3l)
                     ) {
-                        Checkbox(
-                            checked = rememberMe,
-                            onCheckedChange = { rememberMe = it }
-                        )
-                        Spacer(Modifier.height(0.dp)) // no-op spacer to avoid width import
-                        Text(
-                            "Keep me signed in",
-                            style = MaterialTheme.typography.caption
-                        )
-                    }
-
-                    Spacer(Modifier.height(16.dp))
-
-                    submitError?.let {
-                        Text(it, color = MaterialTheme.colors.error)
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    state.error?.let {
-                        Text(it, color = MaterialTheme.colors.error)
-                        Spacer(Modifier.height(8.dp))
-                    }
-
-                    if (state.isLoading) {
-                        CircularProgressIndicator()
-                    } else {
-                        Button(
-                            onClick = {
-                                submitError = validateLogin(identifier, uniqueShopId, password)
-                                if (submitError == null) {
-                                    // Backend accepts email or phone in the same field
-                                    viewModel.login(identifier, password, uniqueShopId.uppercase())
-                                }
-                            },
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(ApexRadii.md))
+                                .background(MaterialTheme.colors.primary),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text("Sign in")
+                            Text(
+                                "A", 
+                                style = MaterialTheme.typography.h4, 
+                                color = Color.White,
+                                fontWeight = FontWeight.Black
+                            )
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(ApexSpacing.lg))
+                        Text(
+                            "Apex Infinity", 
+                            style = MaterialTheme.typography.h5.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Text(
+                            "Precision engineering management", 
+                            style = MaterialTheme.typography.caption,
+                            color = MaterialTheme.colors.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
+
+                    // Login Card / Form
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(ApexRadii.lg))
+                            .background(MaterialTheme.colors.surface)
+                            .padding(ApexSpacing.x2l)
+                    ) {
+                        Text(
+                            "Sign in", 
+                            style = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Spacer(Modifier.height(ApexSpacing.md))
+                        Text(
+                            "Welcome back! Please enter your details.",
+                            style = MaterialTheme.typography.body2,
+                            color = MaterialTheme.colors.onSurface.copy(alpha = 0.6f)
+                        )
+
+                        Spacer(Modifier.height(ApexSpacing.x2l))
+
+                        val emailOrPhoneError = remember(identifier) {
+                            if (identifier.isBlank()) null
+                            else {
+                                val emailRegex = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+                                val phoneRegex = Regex("^\\+?[0-9]{7,15}$")
+                                if (emailRegex.matches(identifier) || phoneRegex.matches(identifier)) null
+                                else "Enter a valid email or phone"
+                            }
+                        }
+
+                        ApexTextField(
+                            label = "Email or phone",
+                            value = identifier,
+                            onValueChange = { identifier = it },
+                            error = emailOrPhoneError,
+                        )
+                        Spacer(Modifier.height(ApexSpacing.lg))
+
+                        ApexTextField(
+                            label = "Shop ID",
+                            value = uniqueShopId,
+                            onValueChange = { uniqueShopId = it.uppercase() },
+                            helper = "Organization identifier",
+                            error = if (uniqueShopId.isBlank() && state.error != null) "Shop ID is required" else null,
+                        )
+                        Spacer(Modifier.height(ApexSpacing.lg))
+
+                        if (state.showSessionLimitDialog) {
+                            AlertDialog(
+                                onDismissRequest = { viewModel.dismissSessionLimitDialog() },
+                                title = { Text("Session Limit Reached") },
+                                text = { Text("You have reached the maximum number of concurrent sessions. Would you like to logout from other devices and sign in here?") },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            viewModel.login(identifier, password, uniqueShopId, forceLogout = true)
+                                        }
+                                    ) {
+                                        Text("Yes, Logout Others")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { viewModel.dismissSessionLimitDialog() }) {
+                                        Text("Cancel")
+                                    }
+                                },
+                                shape = RoundedCornerShape(ApexRadii.md),
+                                backgroundColor = MaterialTheme.colors.surface,
+                                contentColor = MaterialTheme.colors.onSurface
+                            )
+                        }
+
+                        ApexTextField(
+                            label = "Password",
+                            value = password,
+                            onValueChange = { password = it },
+                            visualTransformation = PasswordVisualTransformation(),
+                            error = if (password.isBlank() && state.error != null) "Password is required" else null,
+                        )
+
+                        Spacer(Modifier.height(ApexSpacing.md))
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TextButton(onClick = { navigator.push(SignupScreen()) }) {
-                                Text("Start your free trial")
+                            Checkbox(
+                                checked = rememberMe,
+                                onCheckedChange = { rememberMe = it }
+                            )
+                            Text(
+                                "Keep me signed in",
+                                style = MaterialTheme.typography.caption
+                            )
+                        }
+
+                        Spacer(Modifier.height(ApexSpacing.xl))
+
+                        if (submitError != null || state.error != null) {
+                            Text(
+                                submitError ?: state.error ?: "", 
+                                color = MaterialTheme.colors.error,
+                                style = MaterialTheme.typography.caption
+                            )
+                            Spacer(Modifier.height(ApexSpacing.md))
+                        }
+
+                        if (state.isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                                color = MaterialTheme.colors.primary
+                            )
+                        } else {
+                            Button(
+                                onClick = {
+                                    submitError = validateLogin(identifier, uniqueShopId, password)
+                                    if (submitError == null) {
+                                        viewModel.login(identifier, password, uniqueShopId.uppercase())
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp),
+                                shape = RoundedCornerShape(ApexRadii.md),
+                                elevation = ButtonDefaults.elevation(0.dp, 0.dp)
+                            ) {
+                                Text("Sign in", fontWeight = FontWeight.Bold)
                             }
-                            TextButton(onClick = { navigator.push(CreateOrganizationScreen()) }) {
-                                Text("Setup organization")
-                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(ApexSpacing.x2l))
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        TextButton(onClick = { navigator.push(SignupScreen()) }) {
+                            Text("Don't have an account? Start trial")
+                        }
+                        TextButton(onClick = { navigator.push(CreateOrganizationScreen()) }) {
+                            Text("Setup new organization")
                         }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AuthTextField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    error: String? = null,
-    helper: String? = null,
-    visualTransformation: PasswordVisualTransformation? = null,
-) {
-    Column {
-        Text(text = label, style = MaterialTheme.typography.caption)
-        Spacer(Modifier.height(4.dp))
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            isError = error != null,
-            visualTransformation = visualTransformation ?: androidx.compose.ui.text.input.VisualTransformation.None,
-            singleLine = true,
-            colors = TextFieldDefaults.textFieldColors(
-                backgroundColor = MaterialTheme.colors.surface
-            ),
-        )
-        if (helper != null && error == null) {
-            Spacer(Modifier.height(2.dp))
-            Text(helper, style = MaterialTheme.typography.caption)
-        }
-        if (error != null) {
-            Spacer(Modifier.height(2.dp))
-            Text(error, style = MaterialTheme.typography.caption, color = MaterialTheme.colors.error)
         }
     }
 }

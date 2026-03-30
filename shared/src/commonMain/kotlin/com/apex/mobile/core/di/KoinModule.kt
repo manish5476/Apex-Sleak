@@ -116,6 +116,14 @@ val appModule: Module = module {
     // Home/Dashboard Module
     // --------------
     factory { com.apex.mobile.features.home.HomeViewModel(get()) }
+
+    // --------------
+    // User / Employee Module
+    // --------------
+    single { com.apex.mobile.features.user.api.UserApi(get()) }
+    single { com.apex.mobile.features.user.repository.UserRepository(get()) }
+    factory { com.apex.mobile.features.user.UserListViewModel(get()) }
+    factory { com.apex.mobile.features.user.UserDetailsViewModel(get()) }
 }
 
 fun initKoin(appDeclaration: KoinApplication.() -> Unit = {}) {

@@ -5,10 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExitToApp
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +18,10 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.getScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.apex.mobile.core.ui.MainLayout
+import com.apex.mobile.core.ui.MenuItem
 import com.apex.mobile.features.auth.AuthScreen
+import com.apex.mobile.features.user.UserListScreen
 
 class HomeScreen : Screen {
     
@@ -31,27 +31,64 @@ class HomeScreen : Screen {
         val isLoggedOut by viewModel.isLoggedOut.collectAsState()
         val navigator = LocalNavigator.currentOrThrow
 
+        val menuItems = remember {
+            listOf(
+                MenuItem(
+                    label = "Overview",
+                    icon = Icons.Default.Home,
+                    items = listOf(
+                        MenuItem(
+                            label = "Dashboard",
+                            icon = Icons.Default.PieChart,
+                            onClick = { /* Already here */ }
+                        ),
+                        MenuItem(
+                            label = "Team Chat",
+                            icon = Icons.Default.Chat,
+                            onClick = { /* TODO: Chat */ }
+                        )
+                    )
+                ),
+                MenuItem(
+                    label = "Human Resources",
+                    icon = Icons.Default.AccountBox,
+                    items = listOf(
+                        MenuItem(
+                            label = "Employee List",
+                            icon = Icons.Default.People,
+                            onClick = { navigator.push(UserListScreen()) }
+                        ),
+                        MenuItem(
+                            label = "Attendance",
+                            icon = Icons.Default.AccessTime,
+                            onClick = { /* TODO: Attendance */ }
+                        )
+                    )
+                ),
+                MenuItem(
+                    label = "System",
+                    icon = Icons.Default.Settings,
+                    items = listOf(
+                        MenuItem(
+                            label = "Organization",
+                            icon = Icons.Default.Business,
+                            onClick = { /* TODO: Org */ }
+                        )
+                    )
+                )
+            )
+        }
+
         LaunchedEffect(isLoggedOut) {
             if (isLoggedOut) {
-                // If the user logs out, we wipe the stack and return strictly to Login
                 navigator.replaceAll(AuthScreen())
             }
         }
 
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = { Text("APEX Dashboard", fontWeight = FontWeight.Bold) },
-                    backgroundColor = MaterialTheme.colors.surface,
-                    elevation = 4.dp,
-                    actions = {
-                        IconButton(onClick = { viewModel.logout() }) {
-                            Icon(Icons.Default.ExitToApp, contentDescription = "Logout")
-                        }
-                    }
-                )
-            },
-            backgroundColor = MaterialTheme.colors.background
+        MainLayout(
+            title = "Apex Infinity",
+            onLogout = { viewModel.logout() },
+            menuItems = menuItems
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -64,6 +101,7 @@ class HomeScreen : Screen {
                     style = MaterialTheme.typography.h5.copy(fontWeight = FontWeight.Black),
                     color = Color.DarkGray
                 )
+                
                 Spacer(modifier = Modifier.height(16.dp))
                 
                 // Generic Analytic Cards Mockup
@@ -96,31 +134,31 @@ class HomeScreen : Screen {
             }
         }
     }
-}
 
-@Composable
-fun DashboardCard(modifier: Modifier = Modifier, icon: ImageVector, title: String, value: String, tint: Color) {
-    Card(
-        modifier = modifier,
-        elevation = 2.dp,
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.Start
+    @Composable
+    private fun DashboardCard(modifier: Modifier = Modifier, icon: ImageVector, title: String, value: String, tint: Color) {
+        Card(
+            modifier = modifier,
+            elevation = 2.dp,
+            shape = RoundedCornerShape(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(tint.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.Start
             ) {
-                Icon(icon, contentDescription = null, tint = tint)
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(tint.copy(alpha = 0.15f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = null, tint = tint)
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(title, style = MaterialTheme.typography.subtitle2, color = Color.Gray)
+                Text(value, style = MaterialTheme.typography.h6, fontWeight = FontWeight.Bold)
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(title, style = MaterialTheme.typography.subtitle2, color = Color.Gray)
-            Text(value, style = MaterialTheme.typography.h6, fontWeight = FontWeight.Bold)
         }
     }
 }
